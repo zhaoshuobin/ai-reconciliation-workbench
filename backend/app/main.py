@@ -259,19 +259,35 @@ def reconcile_order_endpoint(
     payload: OrderReconcileRequest,
     db: Session = Depends(get_db),
 ) -> ReconciliationOrder:
-    """核销一单并入库；同一 idempotency_key 的重复提交直接返回已有记录。"""
-    existing = db.scalar(
-        select(ReconciliationOrder).where(
-            ReconciliationOrder.idempotency_key == payload.idempotency_key
-        )
+    """核销一单并入库；采用「先占坑防重再调 LLM」模式，并发重复提交不浪费大模型调用。"""
+    thread_id = (payload.thread_id or "").strip() or f"thread-{uuid.uuid4().hex[:12]}"
+
+    # 1. 先原子占坑（PENDING），高并发下命中唯一索引立即返回已有记录，避免重复调 LLM
+    order = ReconciliationOrder(
+        idempotency_key=payload.idempotency_key,
+        thread_id=thread_id,
+        raw_input=payload.raw_input,
+        status=OrderStatus.PENDING,
+        extracted_data={"extractor_mode": payload.extractor_mode.value},
+        validation_errors=[],
+        total_amount=None,
     )
-    if existing is not None:
+    db.add(order)
+    try:
+        db.commit()
+        db.refresh(order)
+    except IntegrityError:
+        db.rollback()
+        existing = db.scalar(
+            select(ReconciliationOrder).where(
+                ReconciliationOrder.idempotency_key == payload.idempotency_key
+            )
+        )
+        if existing is None:
+            raise
         return existing
 
-    thread_id = (payload.thread_id or "").strip()
-    if not thread_id:
-        thread_id = f"thread-{uuid.uuid4().hex[:12]}"
-
+    # 2. 只有成功占坑的请求才调用工作流 / LLM；若失败则删除占位行允许原幂等键重试
     try:
         state = start_reconciliation_workflow(
             thread_id=thread_id,
@@ -280,10 +296,16 @@ def reconcile_order_endpoint(
             extractor_mode=payload.extractor_mode,
         )
     except ExtractionError as exc:
+        db.delete(order)
+        db.commit()
         raise HTTPException(
             status_code=502,
             detail=f"大模型结构化抽取失败：{exc}",
         ) from exc
+    except Exception:
+        db.delete(order)
+        db.commit()
+        raise
 
     # 被人工复核断点挂起时，工作流尚未产出终态，标记为 INTERRUPTED
     if state.get("__interrupt__"):
@@ -302,16 +324,13 @@ def reconcile_order_endpoint(
     extracted_payload = _workflow_extracted_data(state)
     extracted_payload["extractor_mode"] = payload.extractor_mode.value
 
-    order = ReconciliationOrder(
-        idempotency_key=payload.idempotency_key,
-        thread_id=thread_id,
-        raw_input=payload.raw_input,
-        status=status,
-        extracted_data=extracted_payload,
-        validation_errors=list(state.get("validation_errors", [])),
-        total_amount=total_amount,
-    )
-    return _commit_order_idempotent(db, order)
+    order.status = status
+    order.extracted_data = extracted_payload
+    order.validation_errors = list(state.get("validation_errors", []))
+    order.total_amount = total_amount
+    db.commit()
+    db.refresh(order)
+    return order
 
 
 @app.post(

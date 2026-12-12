@@ -98,26 +98,49 @@ def reconcile_wechat_order(
     idempotency_key: str,
     extractor_mode: str = "rule",
 ) -> dict[str, Any]:
-    """提交非结构化微信下单文本，执行纯 Decimal 核销与 LangGraph HITL 路由（按 idempotency_key 幂等）。"""
+    """提交非结构化微信下单文本，采用「先占坑防重再调 LLM」模式执行核销与 LangGraph HITL 路由。"""
     init_db()
     mode = ExtractorMode(extractor_mode.strip().lower())
 
     with SessionLocal() as db:
-        existing = db.scalar(
-            select(ReconciliationOrder).where(
-                ReconciliationOrder.idempotency_key == idempotency_key
-            )
-        )
-        if existing is not None:
-            return _serialize_order(existing)
-
+        # 1. 先原子占坑（PENDING）：高并发下只有一个请求能抢到唯一索引，其余直接返回，绝不重复调 LLM
         thread_id = f"thread-{uuid.uuid4().hex[:12]}"
-        state = start_reconciliation_workflow(
+        order = ReconciliationOrder(
+            idempotency_key=idempotency_key,
             thread_id=thread_id,
             raw_input=raw_input,
-            extracted=None,
-            extractor_mode=mode,
+            status=OrderStatus.PENDING,
+            extracted_data={"extractor_mode": mode.value},
+            validation_errors=[],
+            total_amount=None,
         )
+        db.add(order)
+        try:
+            db.commit()
+            db.refresh(order)
+        except IntegrityError:
+            db.rollback()
+            existing = db.scalar(
+                select(ReconciliationOrder).where(
+                    ReconciliationOrder.idempotency_key == idempotency_key
+                )
+            )
+            if existing is None:
+                raise
+            return _serialize_order(existing)
+
+        # 2. 只有成功占坑的请求才调用工作流 / LLM；若抽取失败则释放 PENDING 占位行以允许重试
+        try:
+            state = start_reconciliation_workflow(
+                thread_id=thread_id,
+                raw_input=raw_input,
+                extracted=None,
+                extractor_mode=mode,
+            )
+        except Exception:
+            db.delete(order)
+            db.commit()
+            raise
 
         if state.get("__interrupt__"):
             status = OrderStatus.INTERRUPTED
@@ -136,29 +159,12 @@ def reconcile_wechat_order(
             "extractor_mode": mode.value,
         }
 
-        order = ReconciliationOrder(
-            idempotency_key=idempotency_key,
-            thread_id=thread_id,
-            raw_input=raw_input,
-            status=status,
-            extracted_data=extracted_payload,
-            validation_errors=list(state.get("validation_errors", [])),
-            total_amount=total_amount,
-        )
-        db.add(order)
-        try:
-            db.commit()
-            db.refresh(order)
-        except IntegrityError:
-            db.rollback()
-            existing = db.scalar(
-                select(ReconciliationOrder).where(
-                    ReconciliationOrder.idempotency_key == idempotency_key
-                )
-            )
-            if existing is None:
-                raise
-            order = existing
+        order.status = status
+        order.extracted_data = extracted_payload
+        order.validation_errors = list(state.get("validation_errors", []))
+        order.total_amount = total_amount
+        db.commit()
+        db.refresh(order)
         return _serialize_order(order)
 
 
