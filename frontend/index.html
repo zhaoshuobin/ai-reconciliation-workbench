@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 单据核销与人工审批台 · AI Reconciliation &amp; HITL Workbench</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">AI</div>
+      <div class="brand-text">
+        <h1>AI 单据核销与人工审批台</h1>
+        <p class="subtitle">AI Reconciliation &amp; HITL Workbench · 零浮点 Decimal · LangGraph 持久化</p>
+      </div>
+    </div>
+
+    <nav class="nav-pills" id="main-nav" aria-label="主视图切换">
+      <button type="button" class="nav-pill is-active" data-view="workbench">核销审批台</button>
+      <button type="button" class="nav-pill" data-view="catalog">商品与客户台账</button>
+      <button type="button" class="nav-pill" data-view="eval">Eval 评测实验室</button>
+    </nav>
+
+    <div class="topbar-right">
+      <select id="role-select" class="select-control select-control--compact" title="切换当前操作角色（RBAC 权限演示）">
+        <option value="REVIEWER" selected>财务审批人 · REVIEWER</option>
+        <option value="OPERATOR">业务录入员 · OPERATOR</option>
+      </select>
+      <div class="status-pill is-pending" id="service-status">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="service-status-text">正在连接服务…</span>
+      </div>
+      <button type="button" class="btn btn-ghost" id="refresh-btn">刷新</button>
+    </div>
+  </header>
+
+  <div class="app">
+    <!-- 全局核心 KPI（可点击快速筛选） -->
+    <section class="kpi-grid" aria-label="核心指标">
+      <article class="kpi kpi--total kpi-clickable" data-kpi-filter="ALL" title="点击查看全部订单">
+        <span class="kpi-label">总订单数</span>
+        <span class="kpi-value" id="kpi-total">—</span>
+        <span class="kpi-hint">点击查看全部订单</span>
+      </article>
+      <article class="kpi kpi--interrupted kpi-clickable" data-kpi-filter="INTERRUPTED" title="点击筛选待人工审批订单">
+        <span class="kpi-label">待人工审批</span>
+        <span class="kpi-value" id="kpi-interrupted">—</span>
+        <span class="kpi-hint">INTERRUPTED · LangGraph 断点挂起</span>
+      </article>
+      <article class="kpi kpi--approved kpi-clickable" data-kpi-filter="APPROVED" title="点击筛选已通过订单">
+        <span class="kpi-label">已通过</span>
+        <span class="kpi-value" id="kpi-approved">—</span>
+        <span class="kpi-hint">已核销总额 <strong class="mono" id="kpi-approved-amount">¥ 0.00</strong></span>
+      </article>
+      <article class="kpi kpi--rejected kpi-clickable" data-kpi-filter="REJECTED" title="点击筛选已驳回订单">
+        <span class="kpi-label">已驳回</span>
+        <span class="kpi-value" id="kpi-rejected">—</span>
+        <span class="kpi-hint">REJECTED · 人工驳回归档</span>
+      </article>
+    </section>
+
+    <!-- 视图 1：核销审批台 -->
+    <main class="workspace view-section" id="view-workbench">
+      <div class="col col-left">
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>微信单据录入与核销</h2>
+              <p>粘贴客户原话或上传 PDF / 截图，自动抽取并执行纯 Decimal 核销</p>
+            </div>
+            <span class="step-pill">Step 1</span>
+          </div>
+          <div class="card-body">
+            <div class="field">
+              <span class="field-label">上传单据文件 <span class="hint">支持 PDF / 微信截图 / 发货单照片（≤10MB）</span></span>
+              <div id="upload-dropzone" class="upload-dropzone">
+                <input type="file" id="doc-file-input" accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp" hidden>
+                <div class="upload-icon" aria-hidden="true">PDF / IMG</div>
+                <div id="upload-label" class="upload-label">点击选择或拖拽 PDF / 微信截图到这里</div>
+                <div id="upload-actions" class="upload-actions" hidden>
+                  <button type="button" class="btn btn-ghost" id="parse-file-btn">解析并填入文本框</button>
+                  <button type="button" class="btn btn-primary" id="reconcile-file-btn">一键上传并核销</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label">一键填入测试样例 <span class="hint">每次点击自动轮换不同考题</span></span>
+              <div class="sample-row" id="sample-row">
+                <span class="skeleton-text">正在载入评测样例…</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="raw-input">原始微信下单文本</label>
+              <textarea id="raw-input" rows="5" spellcheck="false"
+                placeholder="示例：哈喽，华通五金下单：8号白钢丝 10盒，单价45元/盒。一共500块。（Ctrl + Enter 快捷提交）"></textarea>
+              <div class="field-foot">
+                <span class="hint">支持口语别名、乱序口语；按 <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 快捷提交</span>
+                <span class="counter" id="raw-count">0 字</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="extractor-mode">抽取引擎（Extraction Engine）</label>
+              <select id="extractor-mode" class="select-control">
+                <option value="rule">规则极速抽取（离线确定性 · 0 延迟）</option>
+                <option value="api">大模型 Structured Output（OpenAI / DeepSeek API）</option>
+              </select>
+              <span class="hint">大模型仅负责理解乱序口语并输出 JSON，算账与风控红线始终由 Python Decimal 执行</span>
+            </div>
+
+            <div class="field">
+              <label for="idempotency-key">幂等键 idempotency_key</label>
+              <div class="inline-group">
+                <input type="text" id="idempotency-key" spellcheck="false"
+                  placeholder="ui-xxxxxxxx" autocomplete="off">
+                <button type="button" class="btn btn-ghost" id="new-key-btn">换一个</button>
+              </div>
+              <span class="hint">同一幂等键重复提交直接返回已有订单，杜绝重复入库</span>
+            </div>
+
+            <button type="button" class="btn btn-primary btn-block" id="submit-btn">提交 AI 核销</button>
+            <div class="banner" id="submit-banner" hidden></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="col col-right">
+        <section class="card">
+          <div class="card-head card-head--stack">
+            <div class="card-head-row">
+              <div>
+                <h2>核销订单队列与 HITL 审批工作台</h2>
+                <p>点击任意订单查看明细对照、处理挂起断点或反哺别名飞轮</p>
+              </div>
+              <div class="head-actions">
+                <button type="button" class="btn btn-ghost" id="export-csv-btn">导出对账单 (CSV)</button>
+                <span class="queue-count" id="queue-count">0 单</span>
+              </div>
+            </div>
+            <div class="queue-toolbar">
+              <div class="tabs" id="status-tabs" role="tablist" aria-label="订单状态筛选">
+                <button type="button" class="tab is-active" data-filter="ALL">全部 <span class="tab-count">0</span></button>
+                <button type="button" class="tab" data-filter="INTERRUPTED">待审批 <span class="tab-count">0</span></button>
+                <button type="button" class="tab" data-filter="APPROVED">已通过 <span class="tab-count">0</span></button>
+                <button type="button" class="tab" data-filter="REJECTED">已驳回 <span class="tab-count">0</span></button>
+              </div>
+              <div class="search-box">
+                <input type="search" id="order-search" class="search-input"
+                  placeholder="搜索客户 / 商品 / 幂等键 / #ID…" autocomplete="off">
+              </div>
+            </div>
+          </div>
+
+          <div class="order-list" id="order-list">
+            <div class="empty"><strong>正在载入订单队列…</strong></div>
+          </div>
+
+          <div class="detail" id="detail" aria-live="polite">
+            <div class="empty">
+              <strong>尚未选择订单</strong>
+              <span>在队列中点击任意一笔订单，查看核销明细并发起人工审批。</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- 视图 2：商品与客户台账 -->
+    <section class="view-section catalog-grid" id="view-catalog" hidden>
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>标准商品台账（ProductSKU）</h2>
+            <p>核销匹配、单价偏离度（>10% 告警）与别名飞轮的唯一标准来源</p>
+          </div>
+          <span class="step-pill step-pill--muted" id="sku-count-pill">10 SKUs</span>
+        </div>
+        <div class="card-body">
+          <div class="table-wrap">
+            <table class="data" aria-label="标准商品台账">
+              <thead>
+                <tr>
+                  <th scope="col">编码</th>
+                  <th scope="col">标准品名</th>
+                  <th scope="col">口语别名（含 HITL 反哺学习）</th>
+                  <th scope="col" class="num">标准单价 / 单位</th>
+                  <th scope="col" class="num">维护</th>
+                </tr>
+              </thead>
+              <tbody id="sku-tbody">
+                <tr><td colspan="5" class="table-empty">正在载入商品台账…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>客户与授信台账（Customer）</h2>
+            <p>客户别名对齐与月结授信额度超限告警基准</p>
+          </div>
+          <span class="step-pill step-pill--muted" id="customer-count-pill">5 Customers</span>
+        </div>
+        <div class="card-body">
+          <div class="table-wrap">
+            <table class="data" aria-label="客户台账">
+              <thead>
+                <tr>
+                  <th scope="col">客户全称</th>
+                  <th scope="col">口语简称 / 别名</th>
+                  <th scope="col" class="num">授信额度（Decimal）</th>
+                </tr>
+              </thead>
+              <tbody id="customer-tbody">
+                <tr><td colspan="3" class="table-empty">正在载入客户台账…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- 视图 3：Eval 评测实验室 -->
+    <section class="view-section" id="view-eval" hidden>
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>Eval 评测实验室（规则引擎 vs 大模型 API 对比看板）</h2>
+            <p>基于 evals/dirty_orders.json 50 条脏数据评测集，量化对比准确率、平均延迟与 4×4 混淆矩阵</p>
+          </div>
+          <div class="head-actions">
+            <select id="eval-limit-select" class="select-control select-control--compact">
+              <option value="4">4 条（每类 1 条 · 极速对比）</option>
+              <option value="8" selected>8 条（每类 2 条 · 均衡抽样）</option>
+              <option value="16">16 条（每类 4 条 · 深度对比）</option>
+              <option value="50">50 条（全量评测）</option>
+            </select>
+            <button type="button" class="btn btn-ghost" id="run-eval-rule-btn">跑规则引擎（全量 50 条）</button>
+            <button type="button" class="btn btn-primary" id="run-eval-llm-btn">跑大模型 API 对比</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="eval-grid">
+            <div id="eval-card-rule" class="eval-panel">
+              <div class="empty">
+                <strong>规则引擎评测（rule）</strong>
+                <span>点击右上角「跑规则引擎（全量 50 条）」毫秒级查看 50 条脏数据全量结果。</span>
+              </div>
+            </div>
+            <div id="eval-card-llm" class="eval-panel">
+              <div class="empty">
+                <strong>大模型 Structured Output 评测（api）</strong>
+                <span>在 .env 配置 DEEPSEEK_API_KEY / OPENAI_API_KEY 后，点击「跑大模型 API 对比」即可实时评测。</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+services:
+  workbench:
+    build: .
+    container_name: ai-reconciliation-workbench
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./backend/data:/app/backend/data
+    restart: unless-stopped

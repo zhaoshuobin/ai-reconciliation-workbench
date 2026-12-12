@@ -1,0 +1,26 @@
+# Python / Virtualenvs
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local databases & runtime data
+backend/data/*.db
+backend/data/*.db-wal
+backend/data/*.db-shm
+
+# Environment & secrets
+.env
+.env.local
+*.pem
+*.key
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test-and-eval:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Seed SQLite ledger and dirty-order eval set
+        working-directory: backend
+        run: python scripts/seed_data.py
+
+      - name: Run 50-sample deterministic Eval benchmark
+        working-directory: backend
+        run: python scripts/run_eval.py
+
+      - name: Run full Pytest suite
+        working-directory: backend
+        run: pytest -v

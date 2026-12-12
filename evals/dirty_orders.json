@@ -1,0 +1,1274 @@
+[
+  {
+    "sample_id": "EVAL-001",
+    "customer_name": "鑫盛建筑装饰工程部",
+    "customer_alias_used": "鑫盛工程",
+    "raw_input": "哈喽，鑫盛工程下单，柏姐发来的清单：五米盒尺 15打，单价120元/打；M10膨胀螺丝 13盒，单价68元/盒。总共2684块钱，下午3点前送到李路A座，谢了！",
+    "expected_label": "NORMAL",
+    "expected_total": "2684.00",
+    "stated_total": "2684.00",
+    "items": [
+      {
+        "sku_code": "HW-TAPE-5M",
+        "sku_text": "五米盒尺",
+        "quantity": 15,
+        "unit": "打",
+        "quoted_unit_price": "120.00",
+        "standard_unit_price": "120.00"
+      },
+      {
+        "sku_code": "HW-304-M10",
+        "sku_text": "M10膨胀螺丝",
+        "quantity": 13,
+        "unit": "盒",
+        "quoted_unit_price": "68.00",
+        "standard_unit_price": "68.00"
+      }
+    ],
+    "notes": "信息完整，单价符合标准台账且总价计算准确。"
+  },
+  {
+    "sample_id": "EVAL-002",
+    "customer_name": "鑫盛建筑装饰工程部",
+    "customer_alias_used": "鑫盛装饰",
+    "raw_input": "哈喽，鑫盛装饰下单，程姐发来的清单：M8白钢螺栓 10盒，单价45元/盒；750发泡胶 4箱，单价192元/箱。总价算下来是1218，没问题我就让财务记账了。",
+    "expected_label": "NORMAL",
+    "expected_total": "1218.00",
+    "stated_total": "1218.00",
+    "items": [
+      {
+        "sku_code": "HW-304-M8",
+        "sku_text": "M8白钢螺栓",
+        "quantity": 10,
+        "unit": "盒",
+        "quoted_unit_price": "45.00",
+        "standard_unit_price": "45.00"
+      },
+      {
+        "sku_code": "HW-FOAM-750",
+        "sku_text": "750发泡胶",
+        "quantity": 4,
+        "unit": "箱",
+        "quoted_unit_price": "192.00",
+        "standard_unit_price": "192.00"
+      }
+    ],
+    "notes": "信息完整，单价符合标准台账且总价计算准确。"
+  },
+  {
+    "sample_id": "EVAL-003",
+    "customer_name": "顺发市政工程材料部",
+    "customer_alias_used": "顺发市政",
+    "raw_input": "哥，帮顺发市政备下货，下午派车拉，敬姐这边要：丁腈手套 19箱，单价144元/箱。总价算下来是2736，没问题我就让财务记账了。",
+    "expected_label": "NORMAL",
+    "expected_total": "2736.00",
+    "stated_total": "2736.00",
+    "items": [
+      {
+        "sku_code": "HW-GLOVE-PU",
+        "sku_text": "丁腈手套",
+        "quantity": 19,
+        "unit": "箱",
+        "quoted_unit_price": "144.00",
+        "standard_unit_price": "144.00"
+      }
+    ],
+    "notes": "信息完整，单价符合标准台账且总价计算准确。"
+  },
+  {
+    "sample_id": "EVAL-004",
+    "customer_name": "宏达钢结构安装有限公司",
+    "customer_alias_used": "宏达安装",
+    "raw_input": "老板在吗？我是宏达安装的张老板，今天要批货：M8白钢螺栓 10盒，单价45元/盒。一共450块，送关岭街t座，麻烦核对下开单。",
+    "expected_label": "NORMAL",
+    "expected_total": "450.00",
+    "stated_total": "450.00",
+    "items": [
+      {
+        "sku_code": "HW-304-M8",
+        "sku_text": "M8白钢螺栓",
+        "quantity": 10,
+        "unit": "盒",
+        "quoted_unit_price": "45.00",
+        "standard_unit_price": "45.00"
+      }
+    ],
+    "notes": "信息完整，单价符合标准台账且总价计算准确。"
+  },
+  {
+    "sample_id": "EVAL-005",
+    "customer_name": "华通机电五金有限公司",
+    "customer_alias_used": "老张华通",
+    "raw_input": "老板在吗？我是老张华通的陈姐，今天要批货：M10膨胀螺丝 10盒，单价68元/盒；304八号螺丝 12盒，单价45元/盒；聚氨酯发泡填缝剂750ml 10箱，单价192元/箱。合计3140元，走月结账期，收货地址哈尔滨路d座。",
+    "expected_label": "NORMAL",
+    "expected_total": "3140.00",
+    "stated_total": "3140.00",
+    "items": [
+      {
+        "sku_code": "HW-304-M10",
+        "sku_text": "M10膨胀螺丝",
+        "quantity": 10,
+        "unit": "盒",
+        "quoted_unit_price": "68.00",
+        "standard_unit_price": "68.00"
+      },
+      {
+        "sku_code": "HW-304-M8",
+        "sku_text": "304八号螺丝",
+        "quantity": 12,
+        "unit": "盒",
+        "quoted_unit_price": "45.00",
+        "standard_unit_price": "45.00"
+      },
+      {
+        "sku_code": "HW-FOAM-750",
+        "sku_text": "聚氨酯发泡填缝剂750ml",
+        "quantity": 10,
+        "unit": "箱",
+        "quoted_unit_price": "192.00",
+        "standard_unit_price": "192.00"
+      }
+    ],
+    "notes": "信息完整，单价符合标准台账且总价计算准确。"
+  },
+  {
+    "sample_id": "EVAL-006",
+    "customer_name": "恒力水电暖通商行",
+    "customer_alias_used": "恒力商行",
+    "raw_input": "急单！恒力商行工地急用，李总要以下东西：白钢拉爆10个的 21盒，单价68元/盒；聚氨酯发泡填缝剂750ml 20箱，单价192元/箱。总价算下来是5268，没问题我就让财务记账了。",
+    "expected_label": "NORMAL",
+    "expected_total": "5268.00",
+    "stated_total": "5268.00",
+    "items": [
+      {
+        "sku_code": "HW-304-M10",
+        "sku_text": "白钢拉爆10个的",
+        "quantity": 21,
+        "unit": "盒",
+        "quoted_unit_price": "68.00",
+        "standard_unit_price": "68.00"
+      },
+      {
+        "sku_code": "HW-FOAM-750",
+        "sku_text": "聚氨酯发泡填缝剂750ml",
+        "quantity": 20,
+        "unit": "箱",
+        "quoted_unit_price": "192.00",
+        "standard_unit_price": "192.00"
+      }
+    ],
+    "notes": "信息完整，单价符合标准台账且总价计算准确。"
+  },
+  {
+    "sample_id": "EVAL-007",
+    "customer_name": "宏达钢结构安装有限公司",
+    "customer_alias_used": "王总宏达",
+    "raw_input": "哈喽，王总宏达下单，杨总发来的清单：劳保防滑手套 16箱，单价144元/箱。总共2304块钱，下午3点前送到通辽街z座，谢了！",
+    "expected_label": "NORMAL",
+    "expected_total": "2304.00",
+    "stated_total": "2304.00",
+    "items": [
+      {
+        "sku_code": "HW-GLOVE-PU",
+        "sku_text": "劳保防滑手套",
+        "quantity": 16,
+        "unit": "箱",
+        "quoted_unit_price": "144.00",
+        "standard_unit_price": "144.00"
+      }
+    ],
+    "notes": "信息完整，单价符合标准台账且总价计算准确。"
+  },
+  {
+    "sample_id": "EVAL-008",
+    "customer_name": "宏达钢结构安装有限公司",
+    "customer_alias_used": "宏达钢构",
+    "raw_input": "老板在吗？我是宏达钢构的匡老板，今天要批货：大瓶发泡胶 10箱，单价192元/箱。总价算下来是1920，没问题我就让财务记账了。",
+    "expected_label": "NORMAL",
+    "expected_total": "1920.00",
+    "stated_total": "1920.00",
+    "items": [
+      {
+        "sku_code": "HW-FOAM-750",
+        "sku_text": "大瓶发泡胶",
+        "quantity": 10,
+        "unit": "箱",
+        "quoted_unit_price": "192.00",
+        "standard_unit_price": "192.00"
+      }
+    ],
+    "notes": "信息完整，单价符合标准台账且总价计算准确。"
+  },
+  {
+    "sample_id": "EVAL-009",
+    "customer_name": "宏达钢结构安装有限公司",
+    "customer_alias_used": "宏达钢构",
+    "raw_input": "哈喽，宏达钢构下单，邓老板发来的清单：304不锈钢膨胀螺栓M10 19盒，单价68元/盒。合计1292元，走月结账期，收货地址潜江路G座。",
+    "expected_label": "NORMAL",
+    "expected_total": "1292.00",
+    "stated_total": "1292.00",
+    "items": [
+      {
+        "sku_code": "HW-304-M10",
+        "sku_text": "304不锈钢膨胀螺栓M10",
+        "quantity": 19,
+        "unit": "盒",
+        "quoted_unit_price": "68.00",
+        "standard_unit_price": "68.00"
+      }
+    ],
+    "notes": "信息完整，单价符合标准台账且总价计算准确。"
+  },
+  {
+    "sample_id": "EVAL-010",
+    "customer_name": "顺发市政工程材料部",
+    "customer_alias_used": "赵姐顺发",
+    "raw_input": "急单！赵姐顺发工地急用，陆哥要以下东西：角磨机切片105 2盒，单价55元/盒；直角铁片40 7箱，单价75元/箱；五米盒尺 21打，单价120元/打。总价算下来是3155，没问题我就让财务记账了。",
+    "expected_label": "NORMAL",
+    "expected_total": "3155.00",
+    "stated_total": "3155.00",
+    "items": [
+      {
+        "sku_code": "HW-CUT-105",
+        "sku_text": "角磨机切片105",
+        "quantity": 2,
+        "unit": "盒",
+        "quoted_unit_price": "55.00",
+        "standard_unit_price": "55.00"
+      },
+      {
+        "sku_code": "HW-BRKT-L40",
+        "sku_text": "直角铁片40",
+        "quantity": 7,
+        "unit": "箱",
+        "quoted_unit_price": "75.00",
+        "standard_unit_price": "75.00"
+      },
+      {
+        "sku_code": "HW-TAPE-5M",
+        "sku_text": "五米盒尺",
+        "quantity": 21,
+        "unit": "打",
+        "quoted_unit_price": "120.00",
+        "standard_unit_price": "120.00"
+      }
+    ],
+    "notes": "信息完整，单价符合标准台账且总价计算准确。"
+  },
+  {
+    "sample_id": "EVAL-011",
+    "customer_name": "鑫盛建筑装饰工程部",
+    "customer_alias_used": "李工鑫盛",
+    "raw_input": "哥，帮李工鑫盛备下货，下午派车拉，阎姐这边要：聚氨酯发泡填缝剂750ml 20箱，单价192元/箱。总共3840块钱，下午3点前送到刘街I座，谢了！",
+    "expected_label": "NORMAL",
+    "expected_total": "3840.00",
+    "stated_total": "3840.00",
+    "items": [
+      {
+        "sku_code": "HW-FOAM-750",
+        "sku_text": "聚氨酯发泡填缝剂750ml",
+        "quantity": 20,
+        "unit": "箱",
+        "quoted_unit_price": "192.00",
+        "standard_unit_price": "192.00"
+      }
+    ],
+    "notes": "信息完整，单价符合标准台账且总价计算准确。"
+  },
+  {
+    "sample_id": "EVAL-012",
+    "customer_name": "恒力水电暖通商行",
+    "customer_alias_used": "恒力水电",
+    "raw_input": "急单！恒力水电工地急用，李工要以下东西：拉尺5m 6打，单价120元/打。一共720块，送柳州路G座，麻烦核对下开单。",
+    "expected_label": "NORMAL",
+    "expected_total": "720.00",
+    "stated_total": "720.00",
+    "items": [
+      {
+        "sku_code": "HW-TAPE-5M",
+        "sku_text": "拉尺5m",
+        "quantity": 6,
+        "unit": "打",
+        "quoted_unit_price": "120.00",
+        "standard_unit_price": "120.00"
+      }
+    ],
+    "notes": "信息完整，单价符合标准台账且总价计算准确。"
+  },
+  {
+    "sample_id": "EVAL-013",
+    "customer_name": "鑫盛建筑装饰工程部",
+    "customer_alias_used": "鑫盛工程",
+    "raw_input": "你好，我们是鑫盛工程（钟总），麻烦安排发货：8号镀锌帽 10盒，单价18.5元/盒；M10拉爆 4盒，单价68元/盒；750发泡胶 14箱，单价192元/箱。一共3145块，送永安街M座，麻烦核对下开单。",
+    "expected_label": "NORMAL",
+    "expected_total": "3145.00",
+    "stated_total": "3145.00",
+    "items": [
+      {
+        "sku_code": "HW-ZN-NUTM8",
+        "sku_text": "8号镀锌帽",
+        "quantity": 10,
+        "unit": "盒",
+        "quoted_unit_price": "18.50",
+        "standard_unit_price": "18.50"
+      },
+      {
+        "sku_code": "HW-304-M10",
+        "sku_text": "M10拉爆",
+        "quantity": 4,
+        "unit": "盒",
+        "quoted_unit_price": "68.00",
+        "standard_unit_price": "68.00"
+      },
+      {
+        "sku_code": "HW-FOAM-750",
+        "sku_text": "750发泡胶",
+        "quantity": 14,
+        "unit": "箱",
+        "quoted_unit_price": "192.00",
+        "standard_unit_price": "192.00"
+      }
+    ],
+    "notes": "信息完整，单价符合标准台账且总价计算准确。"
+  },
+  {
+    "sample_id": "EVAL-014",
+    "customer_name": "宏达钢结构安装有限公司",
+    "customer_alias_used": "王总宏达",
+    "raw_input": "哈喽，王总宏达下单，陈老板发来的清单：5米卷尺 17打，单价120元/打；小砂轮片 19盒，单价55元/盒。合计3085元，走月结账期，收货地址哈尔滨路t座。",
+    "expected_label": "NORMAL",
+    "expected_total": "3085.00",
+    "stated_total": "3085.00",
+    "items": [
+      {
+        "sku_code": "HW-TAPE-5M",
+        "sku_text": "5米卷尺",
+        "quantity": 17,
+        "unit": "打",
+        "quoted_unit_price": "120.00",
+        "standard_unit_price": "120.00"
+      },
+      {
+        "sku_code": "HW-CUT-105",
+        "sku_text": "小砂轮片",
+        "quantity": 19,
+        "unit": "盒",
+        "quoted_unit_price": "55.00",
+        "standard_unit_price": "55.00"
+      }
+    ],
+    "notes": "信息完整，单价符合标准台账且总价计算准确。"
+  },
+  {
+    "sample_id": "EVAL-015",
+    "customer_name": "恒力水电暖通商行",
+    "customer_alias_used": "陈老板恒力",
+    "raw_input": "老板在吗？我是陈老板恒力的陈老板，今天要批货：高速钢麻花钻头6mm 22盒，单价32元/盒；小砂轮片 15盒，单价55元/盒。一共1529块，送李路P座，麻烦核对下开单。",
+    "expected_label": "NORMAL",
+    "expected_total": "1529.00",
+    "stated_total": "1529.00",
+    "items": [
+      {
+        "sku_code": "HW-DRILL-6MM",
+        "sku_text": "高速钢麻花钻头6mm",
+        "quantity": 22,
+        "unit": "盒",
+        "quoted_unit_price": "32.00",
+        "standard_unit_price": "32.00"
+      },
+      {
+        "sku_code": "HW-CUT-105",
+        "sku_text": "小砂轮片",
+        "quantity": 15,
+        "unit": "盒",
+        "quoted_unit_price": "55.00",
+        "standard_unit_price": "55.00"
+      }
+    ],
+    "notes": "信息完整，单价符合标准台账且总价计算准确。"
+  },
+  {
+    "sample_id": "EVAL-016",
+    "customer_name": "恒力水电暖通商行",
+    "customer_alias_used": "陈老板恒力",
+    "raw_input": "哥，帮陈老板恒力备下货，下午派车拉，韦工这边要：聚氨酯发泡填缝剂750ml 14箱，192一箱，拉尺5m 14打，120一打，304不锈钢螺丝M8 10盒，45一盒。总价算下来是4918，没问题我就让财务记账了。",
+    "expected_label": "MATH_ERROR",
+    "expected_total": "4818.00",
+    "stated_total": "4918.00",
+    "items": [
+      {
+        "sku_code": "HW-FOAM-750",
+        "sku_text": "聚氨酯发泡填缝剂750ml",
+        "quantity": 14,
+        "unit": "箱",
+        "quoted_unit_price": "192.00",
+        "standard_unit_price": "192.00"
+      },
+      {
+        "sku_code": "HW-TAPE-5M",
+        "sku_text": "拉尺5m",
+        "quantity": 14,
+        "unit": "打",
+        "quoted_unit_price": "120.00",
+        "standard_unit_price": "120.00"
+      },
+      {
+        "sku_code": "HW-304-M8",
+        "sku_text": "304不锈钢螺丝M8",
+        "quantity": 10,
+        "unit": "盒",
+        "quoted_unit_price": "45.00",
+        "standard_unit_price": "45.00"
+      }
+    ],
+    "notes": "算账错误：正确总价应为 4818.00，客户自报总价为 4918.00。"
+  },
+  {
+    "sample_id": "EVAL-017",
+    "customer_name": "顺发市政工程材料部",
+    "customer_alias_used": "顺发市政",
+    "raw_input": "哈喽，顺发市政下单，陈工发来的清单：M8螺帽 18盒，18.5一盒，五米盒尺 16打，120一打。合计2308元，走月结账期，收货地址嘉禾路f座。",
+    "expected_label": "MATH_ERROR",
+    "expected_total": "2253.00",
+    "stated_total": "2308.00",
+    "items": [
+      {
+        "sku_code": "HW-ZN-NUTM8",
+        "sku_text": "M8螺帽",
+        "quantity": 18,
+        "unit": "盒",
+        "quoted_unit_price": "18.50",
+        "standard_unit_price": "18.50"
+      },
+      {
+        "sku_code": "HW-TAPE-5M",
+        "sku_text": "五米盒尺",
+        "quantity": 16,
+        "unit": "打",
+        "quoted_unit_price": "120.00",
+        "standard_unit_price": "120.00"
+      }
+    ],
+    "notes": "算账错误：正确总价应为 2253.00，客户自报总价为 2308.00。"
+  },
+  {
+    "sample_id": "EVAL-018",
+    "customer_name": "恒力水电暖通商行",
+    "customer_alias_used": "恒力商行",
+    "raw_input": "哥，帮恒力商行备下货，下午派车拉，杨姐这边要：干活手套 16箱，144一箱，幕墙胶995 17箱，288一箱，树脂砂轮切割片105mm 14盒，55一盒。总共8025块钱，下午3点前送到高路q座，谢了！",
+    "expected_label": "MATH_ERROR",
+    "expected_total": "7970.00",
+    "stated_total": "8025.00",
+    "items": [
+      {
+        "sku_code": "HW-GLOVE-PU",
+        "sku_text": "干活手套",
+        "quantity": 16,
+        "unit": "箱",
+        "quoted_unit_price": "144.00",
+        "standard_unit_price": "144.00"
+      },
+      {
+        "sku_code": "HW-SEAL-995",
+        "sku_text": "幕墙胶995",
+        "quantity": 17,
+        "unit": "箱",
+        "quoted_unit_price": "288.00",
+        "standard_unit_price": "288.00"
+      },
+      {
+        "sku_code": "HW-CUT-105",
+        "sku_text": "树脂砂轮切割片105mm",
+        "quantity": 14,
+        "unit": "盒",
+        "quoted_unit_price": "55.00",
+        "standard_unit_price": "55.00"
+      }
+    ],
+    "notes": "算账错误：正确总价应为 7970.00，客户自报总价为 8025.00。"
+  },
+  {
+    "sample_id": "EVAL-019",
+    "customer_name": "宏达钢结构安装有限公司",
+    "customer_alias_used": "宏达安装",
+    "raw_input": "老板在吗？我是宏达安装的苏老板，今天要批货：黑色玻璃胶 13箱，288一箱，小砂轮片 17盒，55一盒。一共4634块，送刘街T座，麻烦核对下开单。",
+    "expected_label": "MATH_ERROR",
+    "expected_total": "4679.00",
+    "stated_total": "4634.00",
+    "items": [
+      {
+        "sku_code": "HW-SEAL-995",
+        "sku_text": "黑色玻璃胶",
+        "quantity": 13,
+        "unit": "箱",
+        "quoted_unit_price": "288.00",
+        "standard_unit_price": "288.00"
+      },
+      {
+        "sku_code": "HW-CUT-105",
+        "sku_text": "小砂轮片",
+        "quantity": 17,
+        "unit": "盒",
+        "quoted_unit_price": "55.00",
+        "standard_unit_price": "55.00"
+      }
+    ],
+    "notes": "算账错误：正确总价应为 4679.00，客户自报总价为 4634.00。"
+  },
+  {
+    "sample_id": "EVAL-020",
+    "customer_name": "顺发市政工程材料部",
+    "customer_alias_used": "顺发材料",
+    "raw_input": "哥，帮顺发材料备下货，下午派车拉，王总这边要：6厘钻头 20盒，32一盒。总价算下来是740，没问题我就让财务记账了。",
+    "expected_label": "MATH_ERROR",
+    "expected_total": "640.00",
+    "stated_total": "740.00",
+    "items": [
+      {
+        "sku_code": "HW-DRILL-6MM",
+        "sku_text": "6厘钻头",
+        "quantity": 20,
+        "unit": "盒",
+        "quoted_unit_price": "32.00",
+        "standard_unit_price": "32.00"
+      }
+    ],
+    "notes": "算账错误：正确总价应为 640.00，客户自报总价为 740.00。"
+  },
+  {
+    "sample_id": "EVAL-021",
+    "customer_name": "宏达钢结构安装有限公司",
+    "customer_alias_used": "宏达钢构",
+    "raw_input": "你好，我们是宏达钢构（彭老板），麻烦安排发货：黑色玻璃胶 13箱，288一箱，加厚镀锌直角角码40x40 15箱，75一箱。一共4924块，送王街X座，麻烦核对下开单。",
+    "expected_label": "MATH_ERROR",
+    "expected_total": "4869.00",
+    "stated_total": "4924.00",
+    "items": [
+      {
+        "sku_code": "HW-SEAL-995",
+        "sku_text": "黑色玻璃胶",
+        "quantity": 13,
+        "unit": "箱",
+        "quoted_unit_price": "288.00",
+        "standard_unit_price": "288.00"
+      },
+      {
+        "sku_code": "HW-BRKT-L40",
+        "sku_text": "加厚镀锌直角角码40x40",
+        "quantity": 15,
+        "unit": "箱",
+        "quoted_unit_price": "75.00",
+        "standard_unit_price": "75.00"
+      }
+    ],
+    "notes": "算账错误：正确总价应为 4869.00，客户自报总价为 4924.00。"
+  },
+  {
+    "sample_id": "EVAL-022",
+    "customer_name": "华通机电五金有限公司",
+    "customer_alias_used": "华通五金",
+    "raw_input": "哈喽，华通五金下单，董哥发来的清单：6号铁钻头 18盒，32一盒，M8螺丝 3盒，45一盒。总价算下来是766，没问题我就让财务记账了。",
+    "expected_label": "MATH_ERROR",
+    "expected_total": "711.00",
+    "stated_total": "766.00",
+    "items": [
+      {
+        "sku_code": "HW-DRILL-6MM",
+        "sku_text": "6号铁钻头",
+        "quantity": 18,
+        "unit": "盒",
+        "quoted_unit_price": "32.00",
+        "standard_unit_price": "32.00"
+      },
+      {
+        "sku_code": "HW-304-M8",
+        "sku_text": "M8螺丝",
+        "quantity": 3,
+        "unit": "盒",
+        "quoted_unit_price": "45.00",
+        "standard_unit_price": "45.00"
+      }
+    ],
+    "notes": "算账错误：正确总价应为 711.00，客户自报总价为 766.00。"
+  },
+  {
+    "sample_id": "EVAL-023",
+    "customer_name": "顺发市政工程材料部",
+    "customer_alias_used": "赵姐顺发",
+    "raw_input": "老板在吗？我是赵姐顺发的韩姐，今天要批货：750发泡胶 12箱，192一箱，角磨机切片105 13盒，55一盒。总价算下来是3074，没问题我就让财务记账了。",
+    "expected_label": "MATH_ERROR",
+    "expected_total": "3019.00",
+    "stated_total": "3074.00",
+    "items": [
+      {
+        "sku_code": "HW-FOAM-750",
+        "sku_text": "750发泡胶",
+        "quantity": 12,
+        "unit": "箱",
+        "quoted_unit_price": "192.00",
+        "standard_unit_price": "192.00"
+      },
+      {
+        "sku_code": "HW-CUT-105",
+        "sku_text": "角磨机切片105",
+        "quantity": 13,
+        "unit": "盒",
+        "quoted_unit_price": "55.00",
+        "standard_unit_price": "55.00"
+      }
+    ],
+    "notes": "算账错误：正确总价应为 3019.00，客户自报总价为 3074.00。"
+  },
+  {
+    "sample_id": "EVAL-024",
+    "customer_name": "宏达钢结构安装有限公司",
+    "customer_alias_used": "宏达安装",
+    "raw_input": "急单！宏达安装工地急用，钱工要以下东西：六角帽M8 20盒，18.5一盒，直角铁片40 9箱，75一箱。一共945块，送张路x座，麻烦核对下开单。",
+    "expected_label": "MATH_ERROR",
+    "expected_total": "1045.00",
+    "stated_total": "945.00",
+    "items": [
+      {
+        "sku_code": "HW-ZN-NUTM8",
+        "sku_text": "六角帽M8",
+        "quantity": 20,
+        "unit": "盒",
+        "quoted_unit_price": "18.50",
+        "standard_unit_price": "18.50"
+      },
+      {
+        "sku_code": "HW-BRKT-L40",
+        "sku_text": "直角铁片40",
+        "quantity": 9,
+        "unit": "箱",
+        "quoted_unit_price": "75.00",
+        "standard_unit_price": "75.00"
+      }
+    ],
+    "notes": "算账错误：正确总价应为 1045.00，客户自报总价为 945.00。"
+  },
+  {
+    "sample_id": "EVAL-025",
+    "customer_name": "顺发市政工程材料部",
+    "customer_alias_used": "赵姐顺发",
+    "raw_input": "老板在吗？我是赵姐顺发的宋老板，今天要批货：8号白钢丝 10盒，45一盒，直角铁片40 7箱，75一箱。一共955块，送梁路p座，麻烦核对下开单。",
+    "expected_label": "MATH_ERROR",
+    "expected_total": "975.00",
+    "stated_total": "955.00",
+    "items": [
+      {
+        "sku_code": "HW-304-M8",
+        "sku_text": "8号白钢丝",
+        "quantity": 10,
+        "unit": "盒",
+        "quoted_unit_price": "45.00",
+        "standard_unit_price": "45.00"
+      },
+      {
+        "sku_code": "HW-BRKT-L40",
+        "sku_text": "直角铁片40",
+        "quantity": 7,
+        "unit": "箱",
+        "quoted_unit_price": "75.00",
+        "standard_unit_price": "75.00"
+      }
+    ],
+    "notes": "算账错误：正确总价应为 975.00，客户自报总价为 955.00。"
+  },
+  {
+    "sample_id": "EVAL-026",
+    "customer_name": "华通机电五金有限公司",
+    "customer_alias_used": "华通五金",
+    "raw_input": "老板在吗？我是华通五金的朱姐，今天要批货：树脂砂轮切割片105mm 16盒，55一盒，六角帽M8 13盒，18.5一盒。总共1020.5块钱，下午3点前送到陈路C座，谢了！",
+    "expected_label": "MATH_ERROR",
+    "expected_total": "1120.50",
+    "stated_total": "1020.50",
+    "items": [
+      {
+        "sku_code": "HW-CUT-105",
+        "sku_text": "树脂砂轮切割片105mm",
+        "quantity": 16,
+        "unit": "盒",
+        "quoted_unit_price": "55.00",
+        "standard_unit_price": "55.00"
+      },
+      {
+        "sku_code": "HW-ZN-NUTM8",
+        "sku_text": "六角帽M8",
+        "quantity": 13,
+        "unit": "盒",
+        "quoted_unit_price": "18.50",
+        "standard_unit_price": "18.50"
+      }
+    ],
+    "notes": "算账错误：正确总价应为 1120.50，客户自报总价为 1020.50。"
+  },
+  {
+    "sample_id": "EVAL-027",
+    "customer_name": "顺发市政工程材料部",
+    "customer_alias_used": "赵姐顺发",
+    "raw_input": "老板在吗？我是赵姐顺发的丁老板，今天要批货：中性硅酮结构密封胶995 8箱，288一箱，大瓶发泡胶 13箱，192一箱。总共4830块钱，下午3点前送到兴安盟路q座，谢了！",
+    "expected_label": "MATH_ERROR",
+    "expected_total": "4800.00",
+    "stated_total": "4830.00",
+    "items": [
+      {
+        "sku_code": "HW-SEAL-995",
+        "sku_text": "中性硅酮结构密封胶995",
+        "quantity": 8,
+        "unit": "箱",
+        "quoted_unit_price": "288.00",
+        "standard_unit_price": "288.00"
+      },
+      {
+        "sku_code": "HW-FOAM-750",
+        "sku_text": "大瓶发泡胶",
+        "quantity": 13,
+        "unit": "箱",
+        "quoted_unit_price": "192.00",
+        "standard_unit_price": "192.00"
+      }
+    ],
+    "notes": "算账错误：正确总价应为 4800.00，客户自报总价为 4830.00。"
+  },
+  {
+    "sample_id": "EVAL-028",
+    "customer_name": "华通机电五金有限公司",
+    "customer_alias_used": "老张华通",
+    "raw_input": "急单！老张华通工地急用，周工要以下东西：中性硅酮结构密封胶995 6箱，288一箱，角磨机切片105 7盒，55一盒，40角码 19箱，75一箱。合计3638元，走月结账期，收货地址梁路Z座。",
+    "expected_label": "MATH_ERROR",
+    "expected_total": "3538.00",
+    "stated_total": "3638.00",
+    "items": [
+      {
+        "sku_code": "HW-SEAL-995",
+        "sku_text": "中性硅酮结构密封胶995",
+        "quantity": 6,
+        "unit": "箱",
+        "quoted_unit_price": "288.00",
+        "standard_unit_price": "288.00"
+      },
+      {
+        "sku_code": "HW-CUT-105",
+        "sku_text": "角磨机切片105",
+        "quantity": 7,
+        "unit": "盒",
+        "quoted_unit_price": "55.00",
+        "standard_unit_price": "55.00"
+      },
+      {
+        "sku_code": "HW-BRKT-L40",
+        "sku_text": "40角码",
+        "quantity": 19,
+        "unit": "箱",
+        "quoted_unit_price": "75.00",
+        "standard_unit_price": "75.00"
+      }
+    ],
+    "notes": "算账错误：正确总价应为 3538.00，客户自报总价为 3638.00。"
+  },
+  {
+    "sample_id": "EVAL-029",
+    "customer_name": "顺发市政工程材料部",
+    "customer_alias_used": "顺发市政",
+    "raw_input": "急单！顺发市政工地急用，顾总要以下东西：995结构胶 9箱，288一箱，8号镀锌帽 10盒，18.5一盒。总价算下来是2897，没问题我就让财务记账了。",
+    "expected_label": "MATH_ERROR",
+    "expected_total": "2777.00",
+    "stated_total": "2897.00",
+    "items": [
+      {
+        "sku_code": "HW-SEAL-995",
+        "sku_text": "995结构胶",
+        "quantity": 9,
+        "unit": "箱",
+        "quoted_unit_price": "288.00",
+        "standard_unit_price": "288.00"
+      },
+      {
+        "sku_code": "HW-ZN-NUTM8",
+        "sku_text": "8号镀锌帽",
+        "quantity": 10,
+        "unit": "盒",
+        "quoted_unit_price": "18.50",
+        "standard_unit_price": "18.50"
+      }
+    ],
+    "notes": "算账错误：正确总价应为 2777.00，客户自报总价为 2897.00。"
+  },
+  {
+    "sample_id": "EVAL-030",
+    "customer_name": "鑫盛建筑装饰工程部",
+    "customer_alias_used": "鑫盛工程",
+    "raw_input": "哥，帮鑫盛工程备下货，下午派车拉，李哥这边要：聚氨酯发泡填缝剂750ml 3箱，192一箱，6号铁钻头 14盒，32一盒，五米盒尺 14打，120一打。总价算下来是2659，没问题我就让财务记账了。",
+    "expected_label": "MATH_ERROR",
+    "expected_total": "2704.00",
+    "stated_total": "2659.00",
+    "items": [
+      {
+        "sku_code": "HW-FOAM-750",
+        "sku_text": "聚氨酯发泡填缝剂750ml",
+        "quantity": 3,
+        "unit": "箱",
+        "quoted_unit_price": "192.00",
+        "standard_unit_price": "192.00"
+      },
+      {
+        "sku_code": "HW-DRILL-6MM",
+        "sku_text": "6号铁钻头",
+        "quantity": 14,
+        "unit": "盒",
+        "quoted_unit_price": "32.00",
+        "standard_unit_price": "32.00"
+      },
+      {
+        "sku_code": "HW-TAPE-5M",
+        "sku_text": "五米盒尺",
+        "quantity": 14,
+        "unit": "打",
+        "quoted_unit_price": "120.00",
+        "standard_unit_price": "120.00"
+      }
+    ],
+    "notes": "算账错误：正确总价应为 2704.00，客户自报总价为 2659.00。"
+  },
+  {
+    "sample_id": "EVAL-031",
+    "customer_name": "华通机电五金有限公司",
+    "customer_alias_used": "华通机电",
+    "raw_input": "哈喽，华通机电下单，扈老板发来的清单：10号膨胀丝来8盒，按82.96元/盒算；M8螺帽来12盒，按18.5元/盒算。总价算下来是885.68，没问题我就让财务记账了。",
+    "expected_label": "PRICE_DEVIATION",
+    "expected_total": "885.68",
+    "stated_total": "885.68",
+    "items": [
+      {
+        "sku_code": "HW-304-M10",
+        "sku_text": "10号膨胀丝",
+        "quantity": 8,
+        "unit": "盒",
+        "quoted_unit_price": "82.96",
+        "standard_unit_price": "68.00"
+      },
+      {
+        "sku_code": "HW-ZN-NUTM8",
+        "sku_text": "M8螺帽",
+        "quantity": 12,
+        "unit": "盒",
+        "quoted_unit_price": "18.50",
+        "standard_unit_price": "18.50"
+      }
+    ],
+    "notes": "单价偏离标准台账超过 10%：HW-304-M10 报价 82.96 偏离标准价 68.00 (22.00%)"
+  },
+  {
+    "sample_id": "EVAL-032",
+    "customer_name": "鑫盛建筑装饰工程部",
+    "customer_alias_used": "李工鑫盛",
+    "raw_input": "老板在吗？我是李工鑫盛的罗总，今天要批货：40角码来8箱，按61.5元/箱算；加厚耐磨钢卷尺5米来20打，按120元/打算。合计2892元，走月结账期，收货地址吴街J座。",
+    "expected_label": "PRICE_DEVIATION",
+    "expected_total": "2892.00",
+    "stated_total": "2892.00",
+    "items": [
+      {
+        "sku_code": "HW-BRKT-L40",
+        "sku_text": "40角码",
+        "quantity": 8,
+        "unit": "箱",
+        "quoted_unit_price": "61.50",
+        "standard_unit_price": "75.00"
+      },
+      {
+        "sku_code": "HW-TAPE-5M",
+        "sku_text": "加厚耐磨钢卷尺5米",
+        "quantity": 20,
+        "unit": "打",
+        "quoted_unit_price": "120.00",
+        "standard_unit_price": "120.00"
+      }
+    ],
+    "notes": "单价偏离标准台账超过 10%：HW-BRKT-L40 报价 61.50 偏离标准价 75.00 (-18.00%)"
+  },
+  {
+    "sample_id": "EVAL-033",
+    "customer_name": "华通机电五金有限公司",
+    "customer_alias_used": "老张华通",
+    "raw_input": "你好，我们是老张华通（邓工），麻烦安排发货：40角码来15箱，按61.5元/箱算。总价算下来是922.5，没问题我就让财务记账了。",
+    "expected_label": "PRICE_DEVIATION",
+    "expected_total": "922.50",
+    "stated_total": "922.50",
+    "items": [
+      {
+        "sku_code": "HW-BRKT-L40",
+        "sku_text": "40角码",
+        "quantity": 15,
+        "unit": "箱",
+        "quoted_unit_price": "61.50",
+        "standard_unit_price": "75.00"
+      }
+    ],
+    "notes": "单价偏离标准台账超过 10%：HW-BRKT-L40 报价 61.50 偏离标准价 75.00 (-18.00%)"
+  },
+  {
+    "sample_id": "EVAL-034",
+    "customer_name": "顺发市政工程材料部",
+    "customer_alias_used": "顺发材料",
+    "raw_input": "哈喽，顺发材料下单，朱工发来的清单：大瓶发泡胶来16箱，按234.24元/箱算；劳保防滑手套来15箱，按144元/箱算。一共5907.84块，送何街Z座，麻烦核对下开单。",
+    "expected_label": "PRICE_DEVIATION",
+    "expected_total": "5907.84",
+    "stated_total": "5907.84",
+    "items": [
+      {
+        "sku_code": "HW-FOAM-750",
+        "sku_text": "大瓶发泡胶",
+        "quantity": 16,
+        "unit": "箱",
+        "quoted_unit_price": "234.24",
+        "standard_unit_price": "192.00"
+      },
+      {
+        "sku_code": "HW-GLOVE-PU",
+        "sku_text": "劳保防滑手套",
+        "quantity": 15,
+        "unit": "箱",
+        "quoted_unit_price": "144.00",
+        "standard_unit_price": "144.00"
+      }
+    ],
+    "notes": "单价偏离标准台账超过 10%：HW-FOAM-750 报价 234.24 偏离标准价 192.00 (22.00%)"
+  },
+  {
+    "sample_id": "EVAL-035",
+    "customer_name": "宏达钢结构安装有限公司",
+    "customer_alias_used": "宏达安装",
+    "raw_input": "哥，帮宏达安装备下货，下午派车拉，常哥这边要：5米卷尺来20打，按93.6元/打算。合计1872元，走月结账期，收货地址严路t座。",
+    "expected_label": "PRICE_DEVIATION",
+    "expected_total": "1872.00",
+    "stated_total": "1872.00",
+    "items": [
+      {
+        "sku_code": "HW-TAPE-5M",
+        "sku_text": "5米卷尺",
+        "quantity": 20,
+        "unit": "打",
+        "quoted_unit_price": "93.60",
+        "standard_unit_price": "120.00"
+      }
+    ],
+    "notes": "单价偏离标准台账超过 10%：HW-TAPE-5M 报价 93.60 偏离标准价 120.00 (-22.00%)"
+  },
+  {
+    "sample_id": "EVAL-036",
+    "customer_name": "鑫盛建筑装饰工程部",
+    "customer_alias_used": "鑫盛装饰",
+    "raw_input": "哥，帮鑫盛装饰备下货，下午派车拉，朱工这边要：聚氨酯发泡填缝剂750ml来4箱，按163.2元/箱算。合计652.8元，走月结账期，收货地址王路C座。",
+    "expected_label": "PRICE_DEVIATION",
+    "expected_total": "652.80",
+    "stated_total": "652.80",
+    "items": [
+      {
+        "sku_code": "HW-FOAM-750",
+        "sku_text": "聚氨酯发泡填缝剂750ml",
+        "quantity": 4,
+        "unit": "箱",
+        "quoted_unit_price": "163.20",
+        "standard_unit_price": "192.00"
+      }
+    ],
+    "notes": "单价偏离标准台账超过 10%：HW-FOAM-750 报价 163.20 偏离标准价 192.00 (-15.00%)"
+  },
+  {
+    "sample_id": "EVAL-037",
+    "customer_name": "恒力水电暖通商行",
+    "customer_alias_used": "恒力水电",
+    "raw_input": "哈喽，恒力水电下单，卓总发来的清单：门窗发泡剂来10箱，按149.76元/箱算；角磨机切片105来5盒，按55元/盒算。总共1772.6块钱，下午3点前送到六盘水路D座，谢了！",
+    "expected_label": "PRICE_DEVIATION",
+    "expected_total": "1772.60",
+    "stated_total": "1772.60",
+    "items": [
+      {
+        "sku_code": "HW-FOAM-750",
+        "sku_text": "门窗发泡剂",
+        "quantity": 10,
+        "unit": "箱",
+        "quoted_unit_price": "149.76",
+        "standard_unit_price": "192.00"
+      },
+      {
+        "sku_code": "HW-CUT-105",
+        "sku_text": "角磨机切片105",
+        "quantity": 5,
+        "unit": "盒",
+        "quoted_unit_price": "55.00",
+        "standard_unit_price": "55.00"
+      }
+    ],
+    "notes": "单价偏离标准台账超过 10%：HW-FOAM-750 报价 149.76 偏离标准价 192.00 (-22.00%)"
+  },
+  {
+    "sample_id": "EVAL-038",
+    "customer_name": "顺发市政工程材料部",
+    "customer_alias_used": "赵姐顺发",
+    "raw_input": "老板在吗？我是赵姐顺发的徐老板，今天要批货：6厘钻头来17盒，按23.04元/盒算。合计391.68元，走月结账期，收货地址重庆街i座。",
+    "expected_label": "PRICE_DEVIATION",
+    "expected_total": "391.68",
+    "stated_total": "391.68",
+    "items": [
+      {
+        "sku_code": "HW-DRILL-6MM",
+        "sku_text": "6厘钻头",
+        "quantity": 17,
+        "unit": "盒",
+        "quoted_unit_price": "23.04",
+        "standard_unit_price": "32.00"
+      }
+    ],
+    "notes": "单价偏离标准台账超过 10%：HW-DRILL-6MM 报价 23.04 偏离标准价 32.00 (-28.00%)"
+  },
+  {
+    "sample_id": "EVAL-039",
+    "customer_name": "华通机电五金有限公司",
+    "customer_alias_used": "老张华通",
+    "raw_input": "你好，我们是老张华通（曹老板），麻烦安排发货：M8螺丝来17盒，按32.4元/盒算；中性硅酮结构密封胶995来4箱，按288元/箱算。一共1702.8块，送西安街n座，麻烦核对下开单。",
+    "expected_label": "PRICE_DEVIATION",
+    "expected_total": "1702.80",
+    "stated_total": "1702.80",
+    "items": [
+      {
+        "sku_code": "HW-304-M8",
+        "sku_text": "M8螺丝",
+        "quantity": 17,
+        "unit": "盒",
+        "quoted_unit_price": "32.40",
+        "standard_unit_price": "45.00"
+      },
+      {
+        "sku_code": "HW-SEAL-995",
+        "sku_text": "中性硅酮结构密封胶995",
+        "quantity": 4,
+        "unit": "箱",
+        "quoted_unit_price": "288.00",
+        "standard_unit_price": "288.00"
+      }
+    ],
+    "notes": "单价偏离标准台账超过 10%：HW-304-M8 报价 32.40 偏离标准价 45.00 (-28.00%)"
+  },
+  {
+    "sample_id": "EVAL-040",
+    "customer_name": "宏达钢结构安装有限公司",
+    "customer_alias_used": "宏达安装",
+    "raw_input": "老板在吗？我是宏达安装的湛姐，今天要批货：干活手套来10箱，按112.32元/箱算。合计1123.2元，走月结账期，收货地址嘉禾街E座。",
+    "expected_label": "PRICE_DEVIATION",
+    "expected_total": "1123.20",
+    "stated_total": "1123.20",
+    "items": [
+      {
+        "sku_code": "HW-GLOVE-PU",
+        "sku_text": "干活手套",
+        "quantity": 10,
+        "unit": "箱",
+        "quoted_unit_price": "112.32",
+        "standard_unit_price": "144.00"
+      }
+    ],
+    "notes": "单价偏离标准台账超过 10%：HW-GLOVE-PU 报价 112.32 偏离标准价 144.00 (-22.00%)"
+  },
+  {
+    "sample_id": "EVAL-041",
+    "customer_name": "顺发市政工程材料部",
+    "customer_alias_used": "顺发材料",
+    "raw_input": "你好，我们是顺发材料（庞哥），麻烦安排发货：要一批8号白钢丝，单价还是45元/盒，具体几箱等工地确认了再补发，先帮我留货。",
+    "expected_label": "MISSING_OR_TYPO",
+    "expected_total": null,
+    "stated_total": null,
+    "items": [
+      {
+        "sku_code": "HW-304-M8",
+        "sku_text": "8号白钢丝",
+        "quantity": null,
+        "unit": "盒",
+        "quoted_unit_price": "45.00",
+        "standard_unit_price": "45.00"
+      }
+    ],
+    "notes": "缺失必填字段：未提供采购数量（quantity）。"
+  },
+  {
+    "sample_id": "EVAL-042",
+    "customer_name": "顺发市政工程材料部",
+    "customer_alias_used": "顺发材料",
+    "raw_input": "哥，帮顺发材料备下货，下午派车拉，杨工这边要：要一批拉尺5m，单价还是120元/打，具体几箱等工地确认了再补发，先帮我留货。",
+    "expected_label": "MISSING_OR_TYPO",
+    "expected_total": null,
+    "stated_total": null,
+    "items": [
+      {
+        "sku_code": "HW-TAPE-5M",
+        "sku_text": "拉尺5m",
+        "quantity": null,
+        "unit": "打",
+        "quoted_unit_price": "120.00",
+        "standard_unit_price": "120.00"
+      }
+    ],
+    "notes": "缺失必填字段：未提供采购数量（quantity）。"
+  },
+  {
+    "sample_id": "EVAL-043",
+    "customer_name": "宏达钢结构安装有限公司",
+    "customer_alias_used": "王总宏达",
+    "raw_input": "老板在吗？我是王总宏达的王总，今天要批货：要一批M10膨胀螺丝，单价还是68元/盒，具体几箱等工地确认了再补发，先帮我留货。",
+    "expected_label": "MISSING_OR_TYPO",
+    "expected_total": null,
+    "stated_total": null,
+    "items": [
+      {
+        "sku_code": "HW-304-M10",
+        "sku_text": "M10膨胀螺丝",
+        "quantity": null,
+        "unit": "盒",
+        "quoted_unit_price": "68.00",
+        "standard_unit_price": "68.00"
+      }
+    ],
+    "notes": "缺失必填字段：未提供采购数量（quantity）。"
+  },
+  {
+    "sample_id": "EVAL-044",
+    "customer_name": "宏达钢结构安装有限公司",
+    "customer_alias_used": "王总宏达",
+    "raw_input": "急单！王总宏达工地急用，高姐要以下东西：给我发15箱干活手套，价格按老规矩走，直接安排送货吧。",
+    "expected_label": "MISSING_OR_TYPO",
+    "expected_total": "2160.00",
+    "stated_total": null,
+    "items": [
+      {
+        "sku_code": "HW-GLOVE-PU",
+        "sku_text": "干活手套",
+        "quantity": 15,
+        "unit": "箱",
+        "quoted_unit_price": null,
+        "standard_unit_price": "144.00"
+      }
+    ],
+    "notes": "缺失必填字段：未提供单价（quoted_unit_price）与总价。"
+  },
+  {
+    "sample_id": "EVAL-045",
+    "customer_name": "宏达钢结构安装有限公司",
+    "customer_alias_used": "宏达安装",
+    "raw_input": "你好，我们是宏达安装（史总），麻烦安排发货：给我发11箱劳保防滑手套，价格按老规矩走，直接安排送货吧。",
+    "expected_label": "MISSING_OR_TYPO",
+    "expected_total": "1584.00",
+    "stated_total": null,
+    "items": [
+      {
+        "sku_code": "HW-GLOVE-PU",
+        "sku_text": "劳保防滑手套",
+        "quantity": 11,
+        "unit": "箱",
+        "quoted_unit_price": null,
+        "standard_unit_price": "144.00"
+      }
+    ],
+    "notes": "缺失必填字段：未提供单价（quoted_unit_price）与总价。"
+  },
+  {
+    "sample_id": "EVAL-046",
+    "customer_name": "华通机电五金有限公司",
+    "customer_alias_used": "老张华通",
+    "raw_input": "你好，我们是老张华通（江哥），麻烦安排发货：给我发16盒6mm麻花钻，价格按老规矩走，直接安排送货吧。",
+    "expected_label": "MISSING_OR_TYPO",
+    "expected_total": "512.00",
+    "stated_total": null,
+    "items": [
+      {
+        "sku_code": "HW-DRILL-6MM",
+        "sku_text": "6mm麻花钻",
+        "quantity": 16,
+        "unit": "盒",
+        "quoted_unit_price": null,
+        "standard_unit_price": "32.00"
+      }
+    ],
+    "notes": "缺失必填字段：未提供单价（quoted_unit_price）与总价。"
+  },
+  {
+    "sample_id": "EVAL-047",
+    "customer_name": "华通机电五金有限公司",
+    "customer_alias_used": "华通机电",
+    "raw_input": "哥，帮华通机电备下货，下午派车拉，杨姐这边要：要304不绣刚螺丝M8 16盒，单价45元/盒，一共720块，送银川路b座，麻烦核对下开单。",
+    "expected_label": "MISSING_OR_TYPO",
+    "expected_total": "720.00",
+    "stated_total": "720.00",
+    "items": [
+      {
+        "sku_code": "HW-304-M8",
+        "sku_text": "304不绣刚螺丝M8",
+        "quantity": 16,
+        "unit": "盒",
+        "quoted_unit_price": "45.00",
+        "standard_unit_price": "45.00"
+      }
+    ],
+    "notes": "存在错别字/生僻简称：'304不绣刚螺丝M8'（标准品名：304不锈钢螺丝M8）。"
+  },
+  {
+    "sample_id": "EVAL-048",
+    "customer_name": "恒力水电暖通商行",
+    "customer_alias_used": "恒力商行",
+    "raw_input": "你好，我们是恒力商行（王姐），麻烦安排发货：要40度锌角码 18箱，单价75元/箱，总价算下来是1350，没问题我就让财务记账了。",
+    "expected_label": "MISSING_OR_TYPO",
+    "expected_total": "1350.00",
+    "stated_total": "1350.00",
+    "items": [
+      {
+        "sku_code": "HW-BRKT-L40",
+        "sku_text": "40度锌角码",
+        "quantity": 18,
+        "unit": "箱",
+        "quoted_unit_price": "75.00",
+        "standard_unit_price": "75.00"
+      }
+    ],
+    "notes": "存在错别字/生僻简称：'40度锌角码'（标准品名：加厚镀锌直角角码40x40）。"
+  },
+  {
+    "sample_id": "EVAL-049",
+    "customer_name": "顺发市政工程材料部",
+    "customer_alias_used": "顺发市政",
+    "raw_input": "老板在吗？我是顺发市政的陈姐，今天要批货：要角磨切偏105 8盒，单价55元/盒，总价算下来是440，没问题我就让财务记账了。",
+    "expected_label": "MISSING_OR_TYPO",
+    "expected_total": "440.00",
+    "stated_total": "440.00",
+    "items": [
+      {
+        "sku_code": "HW-CUT-105",
+        "sku_text": "角磨切偏105",
+        "quantity": 8,
+        "unit": "盒",
+        "quoted_unit_price": "55.00",
+        "standard_unit_price": "55.00"
+      }
+    ],
+    "notes": "存在错别字/生僻简称：'角磨切偏105'（标准品名：树脂砂轮切割片105mm）。"
+  },
+  {
+    "sample_id": "EVAL-050",
+    "customer_name": "宏达钢结构安装有限公司",
+    "customer_alias_used": "王总宏达",
+    "raw_input": "哈喽，王总宏达下单，万姐发来的清单：要304不绣刚螺丝M8 4盒，单价45元/盒，一共180块，送关岭路l座，麻烦核对下开单。",
+    "expected_label": "MISSING_OR_TYPO",
+    "expected_total": "180.00",
+    "stated_total": "180.00",
+    "items": [
+      {
+        "sku_code": "HW-304-M8",
+        "sku_text": "304不绣刚螺丝M8",
+        "quantity": 4,
+        "unit": "盒",
+        "quoted_unit_price": "45.00",
+        "standard_unit_price": "45.00"
+      }
+    ],
+    "notes": "存在错别字/生僻简称：'304不绣刚螺丝M8'（标准品名：304不锈钢螺丝M8）。"
+  }
+]
