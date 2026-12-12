@@ -261,3 +261,23 @@ class WorkbenchStatsResponse(BaseModel):
     approved_total_amount: Decimal
     sku_count: int
     customer_count: int
+
+
+class OrderVoidRequest(BaseModel):
+    actor: str = Field(default="finance_reviewer", min_length=1, max_length=64)
+    reason: str = Field(default="财务手工软作废", min_length=1, max_length=500)
+
+
+class AuditLogSchema(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    order_id: int
+    action: str
+    actor: str
+    before_status: str | None = None
+    after_status: str | None = None
+    before_amount: Decimal | None = None
+    after_amount: Decimal | None = None
+    detail: str | None = None
+    created_at: datetime

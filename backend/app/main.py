@@ -27,9 +27,10 @@ from app.database import EVALS_FILE_PATH, REPO_ROOT, get_db, init_db
 from app.document_parser import DocumentParseError, parse_uploaded_document
 from app.export_utils import orders_to_csv_bytes
 from app.extractor import ExtractionError
-from app.models import Customer, OrderStatus, ProductSKU, ReconciliationOrder
+from app.models import AuditLog, Customer, OrderStatus, ProductSKU, ReconciliationOrder
 from app.schemas import (
     AddAliasRequest,
+    AuditLogSchema,
     CustomerSchema,
     DocumentParseResponse,
     EvalDirtyOrderSample,
@@ -41,12 +42,21 @@ from app.schemas import (
     HumanDecisionAction,
     OrderDecisionRequest,
     OrderReconcileRequest,
+    OrderVoidRequest,
     ProductSKUSchema,
     ReconciliationOrderSchema,
     WorkbenchStatsResponse,
 )
+from app.service import (
+    OrderNotFoundError,
+    OrderStateError,
+    list_audit_logs,
+    reconcile_file_order,
+    reconcile_text_order,
+    submit_decision,
+    void_order,
+)
 from scripts.run_eval import evaluate_all
-from app.workflow import resume_reconciliation_workflow, start_reconciliation_workflow
 
 
 @asynccontextmanager
@@ -259,78 +269,22 @@ def reconcile_order_endpoint(
     payload: OrderReconcileRequest,
     db: Session = Depends(get_db),
 ) -> ReconciliationOrder:
-    """核销一单并入库；采用「先占坑防重再调 LLM」模式，并发重复提交不浪费大模型调用。"""
-    thread_id = (payload.thread_id or "").strip() or f"thread-{uuid.uuid4().hex[:12]}"
-
-    # 1. 先原子占坑（PENDING），高并发下命中唯一索引立即返回已有记录，避免重复调 LLM
-    order = ReconciliationOrder(
-        idempotency_key=payload.idempotency_key,
-        thread_id=thread_id,
-        raw_input=payload.raw_input,
-        status=OrderStatus.PENDING,
-        extracted_data={"extractor_mode": payload.extractor_mode.value},
-        validation_errors=[],
-        total_amount=None,
-    )
-    db.add(order)
+    """核销一单并入库；通过统一 OrderService 执行「先占坑防重再调 LLM」并记录审计日志。"""
     try:
-        db.commit()
-        db.refresh(order)
-    except IntegrityError:
-        db.rollback()
-        existing = db.scalar(
-            select(ReconciliationOrder).where(
-                ReconciliationOrder.idempotency_key == payload.idempotency_key
-            )
-        )
-        if existing is None:
-            raise
-        return existing
-
-    # 2. 只有成功占坑的请求才调用工作流 / LLM；若失败则删除占位行允许原幂等键重试
-    try:
-        state = start_reconciliation_workflow(
-            thread_id=thread_id,
+        return reconcile_text_order(
+            db,
             raw_input=payload.raw_input,
-            extracted=payload.extracted_data,
+            idempotency_key=payload.idempotency_key,
             extractor_mode=payload.extractor_mode,
+            thread_id=payload.thread_id,
+            extracted_data=payload.extracted_data,
+            actor="web_api",
         )
     except ExtractionError as exc:
-        db.delete(order)
-        db.commit()
         raise HTTPException(
             status_code=502,
             detail=f"大模型结构化抽取失败：{exc}",
         ) from exc
-    except Exception:
-        db.delete(order)
-        db.commit()
-        raise
-
-    # 被人工复核断点挂起时，工作流尚未产出终态，标记为 INTERRUPTED
-    if state.get("__interrupt__"):
-        status = OrderStatus.INTERRUPTED
-    else:
-        raw_status = state.get("status") or state.get("recommended_status")
-        try:
-            status = OrderStatus(raw_status)
-        except (TypeError, ValueError):
-            status = OrderStatus.PENDING
-
-    total_amount = _amount_to_decimal(
-        state.get("total_amount") or state.get("computed_total")
-    )
-
-    extracted_payload = _workflow_extracted_data(state)
-    extracted_payload["extractor_mode"] = payload.extractor_mode.value
-
-    order.status = status
-    order.extracted_data = extracted_payload
-    order.validation_errors = list(state.get("validation_errors", []))
-    order.total_amount = total_amount
-    db.commit()
-    db.refresh(order)
-    return order
 
 
 @app.post(
@@ -361,67 +315,25 @@ async def reconcile_file_endpoint(
     thread_id: str | None = Form(default=None),
     db: Session = Depends(get_db),
 ) -> ReconciliationOrder:
-    """上传 PDF / 微信截图单据并一键完成解析、核销与幂等入库。"""
-    existing = db.scalar(
-        select(ReconciliationOrder).where(
-            ReconciliationOrder.idempotency_key == idempotency_key
-        )
-    )
-    if existing is not None:
-        return existing
-
+    """上传 PDF / 微信截图单据并一键完成占坑防重、解析、核销与入库。"""
     content = await file.read()
     try:
-        parsed = parse_uploaded_document(
+        return reconcile_file_order(
+            db,
             filename=file.filename or "upload.bin",
             content=content,
+            idempotency_key=idempotency_key,
+            extractor_mode=extractor_mode,
+            thread_id=thread_id,
+            actor="file_upload",
         )
     except DocumentParseError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-    resolved_thread_id = (thread_id or "").strip() or f"thread-{uuid.uuid4().hex[:12]}"
-
-    try:
-        state = start_reconciliation_workflow(
-            thread_id=resolved_thread_id,
-            raw_input=parsed.extracted_text,
-            extracted=None,
-            extractor_mode=extractor_mode,
-        )
     except ExtractionError as exc:
         raise HTTPException(
             status_code=502,
             detail=f"大模型结构化抽取失败：{exc}",
         ) from exc
-
-    if state.get("__interrupt__"):
-        status = OrderStatus.INTERRUPTED
-    else:
-        raw_status = state.get("status") or state.get("recommended_status")
-        try:
-            status = OrderStatus(raw_status)
-        except (TypeError, ValueError):
-            status = OrderStatus.PENDING
-
-    total_amount = _amount_to_decimal(
-        state.get("total_amount") or state.get("computed_total")
-    )
-
-    extracted_payload = _workflow_extracted_data(state)
-    extracted_payload["extractor_mode"] = extractor_mode.value
-    extracted_payload["source_file"] = parsed.filename
-    extracted_payload["parser_engine"] = parsed.parser_engine
-
-    order = ReconciliationOrder(
-        idempotency_key=idempotency_key,
-        thread_id=resolved_thread_id,
-        raw_input=parsed.extracted_text,
-        status=status,
-        extracted_data=extracted_payload,
-        validation_errors=list(state.get("validation_errors", [])),
-        total_amount=total_amount,
-    )
-    return _commit_order_idempotent(db, order)
 
 
 @app.get(
@@ -545,93 +457,58 @@ def submit_order_decision(
     db: Session = Depends(get_db),
 ) -> ReconciliationOrder:
     """对挂起订单提交人工裁决，并从 LangGraph 断点恢复核销流程。"""
-    order = db.get(ReconciliationOrder, order_id)
-    if order is None:
-        raise HTTPException(status_code=404, detail=f"订单 {order_id} 不存在")
-
-    if order.status != OrderStatus.INTERRUPTED:
-        raise HTTPException(
-            status_code=409,
-            detail="仅挂起（INTERRUPTED）状态的订单可以审批",
-        )
-
-    if not order.thread_id:
-        order.thread_id = f"thread-{uuid.uuid4().hex[:12]}"
-
     try:
-        state = resume_reconciliation_workflow(
-            thread_id=order.thread_id,
+        return submit_decision(
+            db,
+            order_id=order_id,
             action=payload.action,
             reviewer=payload.reviewer,
             comment=payload.comment,
             adjusted_total_amount=payload.adjusted_total_amount,
-            fallback_raw_input=order.raw_input,
+            learn_aliases=payload.learn_aliases,
         )
-    except (ValueError, KeyError) as exc:
-        raise HTTPException(
-            status_code=409,
-            detail=f"无法从断点恢复工作流：{exc}",
-        ) from exc
+    except OrderNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except OrderStateError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
 
-    raw_status = state.get("status")
+
+@app.post(
+    "/api/orders/{order_id}/void",
+    response_model=ReconciliationOrderSchema,
+    tags=["Reconciliation"],
+)
+def void_order_endpoint(
+    order_id: int,
+    payload: OrderVoidRequest,
+    _role: str = Depends(require_reviewer_role),
+    db: Session = Depends(get_db),
+) -> ReconciliationOrder:
+    """财务合规软作废：将订单标记为 VOIDED 并写入只追加审计日志，严禁物理抹除账目。"""
     try:
-        order.status = OrderStatus(raw_status)
-    except (TypeError, ValueError) as exc:
-        raise HTTPException(
-            status_code=409,
-            detail=f"工作流返回了非法的订单状态：{raw_status!r}",
-        ) from exc
+        return void_order(
+            db,
+            order_id=order_id,
+            actor=payload.actor,
+            reason=payload.reason,
+        )
+    except OrderNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except OrderStateError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
 
-    order.total_amount = _amount_to_decimal(
-        state.get("total_amount") or state.get("computed_total")
-    )
 
-    extracted_data = dict(order.extracted_data or {})
-    extracted_data.update(
-        {
-            "status": order.status.value,
-            "decision": state.get("decision"),
-            "total_amount": state.get("total_amount"),
-            "validation_errors": state.get(
-                "validation_errors", extracted_data.get("validation_errors", [])
-            ),
-        }
-    )
-    learned_aliases: list[dict[str, str]] = []
-    if payload.action is HumanDecisionAction.APPROVE and payload.learn_aliases:
-        for mapping in payload.learn_aliases:
-            alias_text = mapping.alias.strip()
-            if not alias_text:
-                continue
-            sku = db.scalar(
-                select(ProductSKU).where(ProductSKU.sku_code == mapping.sku_code)
-            )
-            if sku is None:
-                continue
-            existing_aliases = list(sku.aliases or [])
-            existing_norm = {a.strip().casefold() for a in existing_aliases}
-            existing_norm.add(sku.standard_name.strip().casefold())
-            if alias_text.casefold() not in existing_norm:
-                sku.aliases = [*existing_aliases, alias_text]
-                learned_aliases.append(
-                    {
-                        "alias": alias_text,
-                        "sku_code": sku.sku_code,
-                        "standard_name": sku.standard_name,
-                    }
-                )
-
-    adjusted = payload.adjusted_total_amount
-    extracted_data["human_decision"] = {
-        "action": payload.action.value,
-        "reviewer": payload.reviewer,
-        "comment": payload.comment,
-        "adjusted_total_amount": None if adjusted is None else str(adjusted),
-        "learned_aliases": learned_aliases,
-    }
-    # 必须整体赋新 dict，SQLAlchemy JSON 列才能感知变更
-    order.extracted_data = extracted_data
-
-    db.commit()
-    db.refresh(order)
-    return order
+@app.get(
+    "/api/orders/{order_id}/audit-logs",
+    response_model=list[AuditLogSchema],
+    tags=["Audit"],
+)
+def get_order_audit_logs_endpoint(
+    order_id: int,
+    db: Session = Depends(get_db),
+) -> list[AuditLog]:
+    """查询单笔订单的不可篡改审计时间线。"""
+    try:
+        return list_audit_logs(db, order_id)
+    except OrderNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc

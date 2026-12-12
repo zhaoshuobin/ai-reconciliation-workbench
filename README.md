@@ -5,6 +5,19 @@
 
 ---
 
+## 界面预览
+
+### 1. 核销审批台（异常拦截 + Top-3 错别字推荐 + HITL 别名飞轮 + 审计时间线）
+![核销审批台](docs/screenshots/workbench_hitl.png)
+
+### 2. 商品与客户台账（SKU 别名库 + 客户授信额度）
+![商品与客户台账](docs/screenshots/catalog_ledger.png)
+
+### 3. Eval 评测实验室（50 条脏数据 100% 命中 + 4×4 混淆矩阵）
+![Eval 评测实验室](docs/screenshots/eval_lab.png)
+
+---
+
 ## 核心工程亮点
 
 - **Zero-Float Financial Policy（资金零浮点红线）**：全链路金额、单价、小计、总价、授信额度与价格偏离度均使用 Python `decimal.Decimal` + SQLAlchemy `Numeric`（连 LLM JSON 解析也使用 `json.loads(..., parse_float=Decimal)`），**绝不将算术交给 LLM**。
@@ -13,7 +26,7 @@
 - **HITL 数据飞轮（别名自学习）**：错别字/生僻简称拦截时自动推荐 **Top-3 相似标准商品**；财务审批放行时可一键勾选反哺商品别名库，下次同款下单直接自动放行。
 - **多模态单据上传 & 双引擎抽取**：支持 PDF（`pypdf` 离线开箱即用）与图片单据（OpenAI 兼容 Vision API）；支持零延迟规则引擎（`rule`）与 OpenAI / DeepSeek Structured Output API（`api`）自由切换。
 - **50 条脏数据自动化 Eval 实验室**：内置 4 类异常场景（`NORMAL` / `MATH_ERROR` / `PRICE_DEVIATION` / `MISSING_OR_TYPO`）评测集与可视化 **4×4 混淆矩阵对比看板**。
-- **生产级安全与并发加固**：`idempotency_key` 唯一索引 + 并发 `IntegrityError` 自动回滚幂等返回、RBAC 角色权限隔离（`REVIEWER` / `OPERATOR`）、UTF-8 BOM 财务 CSV 对账单导出。
+- **生产级安全、并发与财务审计合规**：统一 `OrderService` 服务层（REST API / 文件上传 / MCP Server 三端复用），写操作统一采用 **Reserve-First（先原子占坑 `PENDING` 防重再调 LLM / 视觉模型，失败自动释放坑位）**；内置只追加（Append-Only）**`AuditLog` 审计时间线**与财务合规**软作废（`VOIDED`）**、RBAC 角色权限隔离（`REVIEWER` / `OPERATOR`）、UTF-8 BOM 财务 CSV 对账单导出。
 - **标准 MCP Server（Model Context Protocol）**：基于官方 `FastMCP`，一键接入 Claude Desktop、Cursor 或任意 MCP 客户端。
 
 ---
@@ -132,6 +145,7 @@ ai-reconciliation-workbench/
 │   │   ├── extractor.py        # 规则抽取 & OpenAI/DeepSeek Structured Output
 │   │   ├── document_parser.py  # PDF (pypdf) & 图片 (Vision API) 解析
 │   │   ├── workflow.py         # LangGraph HITL 状态机与 SqliteSaver 持久化
+│   │   ├── service.py          # 统一 OrderService（Reserve-First 占坑防重 / 软作废 / 审计日志）
 │   │   ├── export_utils.py     # UTF-8 BOM 财务 CSV 对账单导出
 │   │   ├── mcp_server.py       # 官方 FastMCP Server（6 个标准 MCP Tools）
 │   │   └── main.py             # FastAPI 接口与 RBAC / 并发幂等控制

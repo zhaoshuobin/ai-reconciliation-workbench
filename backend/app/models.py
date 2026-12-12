@@ -16,6 +16,7 @@ class OrderStatus(str, Enum):
     INTERRUPTED = "INTERRUPTED"
     APPROVED = "APPROVED"
     REJECTED = "REJECTED"
+    VOIDED = "VOIDED"
 
 
 def _utcnow() -> datetime:
@@ -56,6 +57,7 @@ class ReconciliationOrder(Base):
     """核销订单主表。"""
 
     __tablename__ = "reconciliation_orders"
+    __table_args__ = {"sqlite_autoincrement": True}
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     idempotency_key: Mapped[str] = mapped_column(String(128), unique=True, nullable=False, index=True)
@@ -83,4 +85,31 @@ class ReconciliationOrder(Base):
         nullable=False,
         default=_utcnow,
         onupdate=_utcnow,
+    )
+
+
+class AuditLog(Base):
+    """只追加（Append-Only）财务审计日志表，记录每笔订单的完整生命周期变更。"""
+
+    __tablename__ = "audit_logs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    order_id: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
+    action: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    actor: Mapped[str] = mapped_column(String(64), nullable=False, default="system")
+    before_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    after_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    before_amount: Mapped[Decimal | None] = mapped_column(
+        Numeric(14, 2, asdecimal=True),
+        nullable=True,
+    )
+    after_amount: Mapped[Decimal | None] = mapped_column(
+        Numeric(14, 2, asdecimal=True),
+        nullable=True,
+    )
+    detail: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=_utcnow,
     )

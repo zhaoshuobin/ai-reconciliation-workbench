@@ -1407,3 +1407,81 @@ kbd {
   .app { padding: 18px 16px 64px; }
   .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+/* -------------------- Audit Timeline & VOIDED Badge -------------------- */
+.badge-voided {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  text-decoration: line-through;
+}
+
+.audit-section {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+}
+
+.audit-timeline {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0 0 0 18px;
+  border-left: 2px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.audit-item {
+  position: relative;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border-faint);
+}
+
+.audit-item::before {
+  content: "";
+  position: absolute;
+  left: -25px;
+  top: 14px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--indigo);
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 2px var(--indigo-line);
+}
+
+.audit-item.is-void::before { background: #64748b; box-shadow: 0 0 0 2px #cbd5e1; }
+.audit-item.is-approved::before { background: var(--emerald); box-shadow: 0 0 0 2px var(--emerald-line); }
+.audit-item.is-interrupted::before { background: var(--amber); box-shadow: 0 0 0 2px var(--amber-line); }
+
+.audit-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+
+.audit-action {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.audit-meta {
+  font-size: 11px;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+
+.audit-detail {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-2);
+}

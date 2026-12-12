@@ -15,7 +15,8 @@
     customers: "/api/customers",
     samples: "/api/eval-samples?limit=50",
     orders: "/api/orders",
-    deleteOrder: (id) => `/api/orders/${id}`,
+    voidOrder: (id) => `/api/orders/${id}/void`,
+    auditLogs: (id) => `/api/orders/${id}/audit-logs`,
     reconcile: "/api/orders/reconcile",
     decision: (id) => `/api/orders/${id}/decision`,
   };
@@ -25,6 +26,7 @@
     INTERRUPTED: { text: "待人工审批", cls: "badge-interrupted" },
     APPROVED: { text: "已通过", cls: "badge-approved" },
     REJECTED: { text: "已驳回", cls: "badge-rejected" },
+    VOIDED: { text: "已作废", cls: "badge-voided" },
   };
 
   const LABEL_META = {
@@ -41,6 +43,7 @@
     { key: "INTERRUPTED", text: "待审批" },
     { key: "APPROVED", text: "已通过" },
     { key: "REJECTED", text: "已驳回" },
+    { key: "VOIDED", text: "已作废" },
   ];
 
   const state = {
@@ -647,9 +650,9 @@
     const fileBadge = ex.source_file
       ? `<span class="chip" title="解析引擎：${esc(ex.parser_engine || "")}">文件: ${esc(ex.source_file)}</span>`
       : "";
-    const deleteBtn =
-      getCurrentRole() === "REVIEWER"
-        ? `<button type="button" class="btn-danger-ghost delete-order-btn" data-order-id="${order.id}" title="删除此测试/作废订单">删除</button>`
+    const voidBtn =
+      getCurrentRole() === "REVIEWER" && order.status !== "VOIDED"
+        ? `<button type="button" class="btn-danger-ghost void-order-btn" data-order-id="${order.id}" title="财务合规软作废（标记 VOIDED 并记入审计日志）">软作废</button>`
         : "";
 
     els.detail.innerHTML = `
@@ -670,7 +673,7 @@
             <span class="total-label">订单总金额</span>
             <span class="total-value">${money(order.total_amount)}</span>
           </div>
-          ${deleteBtn}
+          ${voidBtn}
         </div>
       </div>
 
@@ -717,7 +720,72 @@
       ${errorsHtml}
       ${order.status === "INTERRUPTED" ? decisionForm(order) : ""}
       ${decisionRecord(order)}
+      <section class="audit-section" id="audit-timeline-box">
+        <div class="section-head">
+          <h3>不可篡改审计时间线（Audit Timeline）</h3>
+          <span class="queue-count" id="audit-count">载入中…</span>
+        </div>
+        <div id="audit-timeline-body" class="muted" style="font-size:12px;margin-top:6px;">正在读取审计日志…</div>
+      </section>
     `;
+    loadAuditTimeline(order.id);
+  }
+
+  async function loadAuditTimeline(orderId) {
+    const body = document.getElementById("audit-timeline-body");
+    const countEl = document.getElementById("audit-count");
+    if (!body) return;
+    try {
+      const logs = await apiFetch(API.auditLogs(orderId));
+      if (state.selectedId !== orderId) return;
+      if (countEl) countEl.textContent = `${logs.length} 条记录`;
+      if (!logs.length) {
+        body.innerHTML = '<span class="muted">历史订单暂无审计记录（新提交/审批/作废操作将自动留痕）</span>';
+        return;
+      }
+      const actionLabels = {
+        ORDER_AUTO_APPROVED: "自动核销放行",
+        ORDER_INTERRUPTED: "异常拦截挂起",
+        HUMAN_APPROVED: "人工审批通过",
+        HUMAN_REJECTED: "人工审批驳回",
+        ALIAS_LEARNED: "飞轮反哺别名",
+        ORDER_VOIDED: "财务合规软作废",
+      };
+      body.innerHTML = `<ol class="audit-timeline">${logs
+        .map((log) => {
+          const cls =
+            log.action === "ORDER_VOIDED"
+              ? " is-void"
+              : log.action === "HUMAN_APPROVED" || log.action === "ORDER_AUTO_APPROVED"
+              ? " is-approved"
+              : log.action === "ORDER_INTERRUPTED"
+              ? " is-interrupted"
+              : "";
+          const statusChange =
+            log.before_status || log.after_status
+              ? `${esc(log.before_status || "—")} → ${esc(log.after_status || "—")}`
+              : "";
+          const amtChange =
+            log.after_amount !== null && log.after_amount !== undefined
+              ? ` · 金额 ¥${esc(String(log.after_amount))}`
+              : "";
+          return `
+            <li class="audit-item${cls}">
+              <div class="audit-head">
+                <span class="audit-action">${esc(actionLabels[log.action] || log.action)}</span>
+                <span class="audit-meta">${esc(log.actor)} · ${fmtTime(log.created_at)}</span>
+              </div>
+              <div class="audit-detail">
+                <span class="mono">${statusChange}${amtChange}</span>
+                ${log.detail ? ` — ${esc(log.detail)}` : ""}
+              </div>
+            </li>`;
+        })
+        .join("")}</ol>`;
+    } catch (err) {
+      if (countEl) countEl.textContent = "加载失败";
+      body.innerHTML = `<span class="muted">审计日志加载失败：${esc(err.message)}</span>`;
+    }
   }
 
   /* ------------------------------ actions ----------------------------- */
@@ -1021,20 +1089,30 @@
       });
     }
 
-    // 5. 订单详情删除按钮
+    // 5. 订单详情财务合规软作废按钮
     els.detail.addEventListener("click", async (e) => {
-      const btn = e.target.closest(".delete-order-btn");
+      const btn = e.target.closest(".void-order-btn");
       if (!btn) return;
       const orderId = Number(btn.dataset.orderId);
-      if (!window.confirm(`确认删除订单 #${orderId}？删除后无法恢复。`)) return;
+      const reason = window.prompt(
+        `请输入订单 #${orderId} 的作废原因（财务系统严禁物理删除，将标记为 VOIDED 并记入审计日志）：`,
+        "客户取消或测试单作废"
+      );
+      if (reason === null) return;
       btn.disabled = true;
       try {
-        await apiFetch(API.deleteOrder(orderId), { method: "DELETE" });
-        toast(`订单 #${orderId} 已删除`, "info");
-        if (state.selectedId === orderId) state.selectedId = null;
-        await Promise.all([loadOrders({ autoSelect: true }), loadStats()]);
+        await apiFetch(API.voidOrder(orderId), {
+          method: "POST",
+          body: JSON.stringify({
+            actor: "张财务",
+            reason: reason.trim() || "财务手工软作废",
+          }),
+        });
+        toast(`订单 #${orderId} 已软作废（VOIDED），并写入审计日志`, "info");
+        await Promise.all([loadOrders(), loadStats()]);
+        revealOrder(orderId);
       } catch (err) {
-        toast(`删除失败：${err.message}`, "error");
+        toast(`软作废失败：${err.message}`, "error");
         btn.disabled = false;
       }
     });
